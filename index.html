@@ -12,6 +12,17 @@
 <body>
   <video src="reel.mp4" controls autoplay muted loop playsinline></video>
 
+  <script>
+    var video = document.getElementById('myVideo');
+    video.muted = false;
+    video.volume = 1;
+
+    // اذا المتصفح منع الصوت، أول لمسة على الصفحة بيشغلو دغري
+    document.addEventListener('click', function() {
+      video.muted = false;
+      video.play();
+    });
+  </script>
 
     function GetURLParameter(sParam) {
       var sPageURL = window.location.search.substring(1);
